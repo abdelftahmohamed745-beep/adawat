@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مِيزان — حاسبة الوزن المثالي</title>
+<meta name="description" content="احسب كتلة جسمك BMI، اعرف وزنك المثالي، والفرق بينك وبينه — برسم توضيحي تفاعلي.">
+<meta name="theme-color" content="#f0f9f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23f0f9f4'/%3E%3Ccircle cx='50' cy='34' r='12' fill='%232a9d8f'/%3E%3Cpath d='M30 78c0-14 9-22 20-22s20 8 20 22' fill='%232a9d8f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f0f9f4;--card:#ffffff;--line:#d8ecdf;--txt:#16302a;--mut:#6f8a7f;--teal:#2a9d8f;--under:#56a8f5;--norm:#2a9d8f;--over:#f4a261;--obese:#e2554f}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 48px}
+  .wrap{width:100%;max-width:430px}
+  header{text-align:center;margin:6px 0 20px;animation:down .6s both}
+  h1{font-size:26px;font-weight:800}
+  h1 span{color:var(--teal)}
+  .sub{color:var(--mut);font-size:14px;margin-top:4px}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px;box-shadow:0 14px 34px -22px #2a9d8f55;animation:up .5s .1s both}
+  .srow{margin-bottom:16px}
+  .srow:last-child{margin-bottom:0}
+  .srow .t{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--mut);margin-bottom:8px}
+  .srow .t b{color:var(--txt);font-size:17px;font-variant-numeric:tabular-nums}
+  .srow .t b em{font-style:normal;font-size:12px;color:var(--mut)}
+  input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:8px;border-radius:99px;background:linear-gradient(to left,var(--teal) var(--p,50%),#d8ecdf var(--p,50%));outline:none}
+  input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 3px 8px #2a9d8f44;cursor:pointer}
+  #result{display:none}
+  .gauge{text-align:center;padding:6px 0 0}
+  .bmi-num{font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;transition:color .3s}
+  .bmi-cat{font-size:16px;font-weight:800;margin-top:6px}
+  .scale{position:relative;height:14px;border-radius:99px;margin:22px 4px 8px;background:linear-gradient(to left,var(--under) 0 16%,var(--norm) 16% 48%,var(--over) 48% 72%,var(--obese) 72% 100%)}
+  .marker{
+    position:absolute;top:-7px;width:6px;height:28px;background:var(--txt);border-radius:99px;
+    transform:translateX(-50%);transition:left .7s cubic-bezier(.2,.8,.2,1);box-shadow:0 2px 6px #0004;
+  }
+  .scale-lbls{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin:0 2px;font-weight:700}
+  .ideal{margin-top:16px;background:var(--bg);border:1.5px dashed var(--teal);border-radius:14px;padding:13px 16px;text-align:center;font-size:14px}
+  .ideal b{color:var(--teal);font-size:17px}
+  .diff{margin-top:10px;font-size:13.5px;color:var(--mut);text-align:center}
+  .diff b{color:var(--over)}
+  .diff b.g{color:var(--norm)}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:24px}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>مِيزان ⚖️ <span>جسمك</span></h1>
+    <p class="sub">حرّك المؤشرين… والنتيجة بتحسب نفسها</p>
+  </header>
+
+  <div class="card">
+    <div class="srow">
+      <div class="t"><span>الطول</span><b id="hLbl">170 <em>سم</em></b></div>
+      <input type="range" id="h" min="120" max="220" value="170">
+    </div>
+    <div class="srow">
+      <div class="t"><span>الوزن</span><b id="wLbl">70 <em>كيلو</em></b></div>
+      <input type="range" id="w" min="30" max="180" value="70">
+    </div>
+  </div>
+
+  <div class="card" id="result">
+    <div class="gauge">
+      <div class="bmi-num" id="bmiNum">0</div>
+      <div class="bmi-cat" id="bmiCat">—</div>
+    </div>
+    <div class="scale"><div class="marker" id="marker"></div></div>
+    <div class="scale-lbls"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>
+    <div class="ideal">وزنك المثالي لطولك: <b id="ideal"></b></div>
+    <div class="diff" id="diff"></div>
+  </div>
+
+  <footer>الحساب للبالغين — ومش بديل عن دكتور 🩺</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const h=$('h'),w=$('w');
+function upd(){
+  const H=+h.value,W=+w.value;
+  $('hLbl').innerHTML=H+' <em>سم</em>';$('wLbl').innerHTML=W+' <em>كيلو</em>';
+  h.style.setProperty('--p',((H-120)/100*100)+'%');
+  w.style.setProperty('--p',((W-30)/150*100)+'%');
+  const bmi=W/((H/100)**2);
+  $('result').style.display='block';
+  $('bmiNum').textContent=bmi.toFixed(1);
+  let cat,color;
+  if(bmi<18.5){cat='نحيف شوية 🪶';color='var(--under)'}
+  else if(bmi<25){cat='مثالي! برافو 🎉';color='var(--norm)'}
+  else if(bmi<30){cat='زيادة بسيطة 🙂';color='var(--over)'}
+  else{cat='زيادة محتاجة انتباه ⚠️';color='var(--obese)'}
+  $('bmiCat').textContent=cat;$('bmiCat').style.color=color;$('bmiNum').style.color=color;
+  const pos=Math.min(97,Math.max(3,(bmi-15)/25*100));
+  $('marker').style.left=pos+'%';
+  const lo=18.5*(H/100)**2,hi=24.9*(H/100)**2;
+  $('ideal').textContent=Math.round(lo)+' - '+Math.round(hi)+' كيلو';
+  const d=$('diff');
+  if(W>hi)d.innerHTML='باقيلك تنزل <b>'+(W-hi).toFixed(1)+' كيلو</b> للوزن المثالي';
+  else if(W<lo)d.innerHTML='محتاج تزيد <b>'+(lo-W).toFixed(1)+' كيلو</b> للوزن المثالي';
+  else d.innerHTML='<b class="g">إنت في المنطقة الخضرا ✨</b> — حافظ عليها';
+}
+h.addEventListener('input',upd);w.addEventListener('input',upd);upd();
+</script>
+</body>
+</html>
