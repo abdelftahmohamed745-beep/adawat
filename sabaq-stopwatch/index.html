@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>سَباق — ساعة إيقاف باللفات</title>
+<meta name="description" content="ساعة إيقاف دقيقة بالمللي ثانية: لفات، أفضل وأسوأ لفة، وشاشة سوداء موفرة للبطارية.">
+<meta name="theme-color" content="#0c0c0e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230c0c0e'/%3E%3Ccircle cx='50' cy='55' r='26' fill='none' stroke='%23ff4757' stroke-width='7'/%3E%3Cpath d='M50 42v13l9 6' stroke='%23ff4757' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Crect x='42' y='18' width='16' height='8' rx='4' fill='%23ff4757'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0c0c0e;--card:#15151a;--line:#26262e;--txt:#f4f4f6;--mut:#8a8a96;--red:#ff4757;--grn:#2ed573}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--txt);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:22px 16px 48px;
+  }
+  .wrap{width:100%;max-width:420px}
+  header{text-align:center;margin:6px 0 24px;animation:down .6s both}
+  h1{font-size:25px;font-weight:800}
+  h1 span{color:var(--red)}
+  .display{text-align:center;margin:10px 0 8px;animation:up .6s .1s both}
+  .time{
+    font-family:'IBM Plex Mono',monospace;font-size:58px;font-weight:700;font-variant-numeric:tabular-nums;
+    direction:ltr;letter-spacing:-1px;line-height:1.1;
+  }
+  .time .ms{font-size:30px;color:var(--mut)}
+  .lap-cur{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--red);direction:ltr;min-height:22px;margin-top:4px}
+  .controls{display:flex;gap:12px;margin-top:24px;animation:up .6s .2s both}
+  .btn{
+    flex:1;font-family:inherit;font-size:17px;font-weight:800;border:none;cursor:pointer;
+    border-radius:18px;padding:17px;transition:transform .15s,background .25s,color .25s;
+  }
+  .btn:active{transform:scale(.95)}
+  #startBtn{background:var(--grn);color:#04140a}
+  #startBtn.stop{background:var(--red);color:#fff}
+  #lapBtn{background:var(--card);color:var(--txt);border:1px solid var(--line)!important}
+  #lapBtn:disabled{opacity:.35}
+  .laps{margin-top:24px;animation:up .6s .3s both}
+  .laps h2{font-size:14px;color:var(--mut);font-weight:700;margin-bottom:10px;display:none}
+  .laps.has h2{display:block}
+  .lap-row{
+    display:flex;justify-content:space-between;align-items:center;background:var(--card);
+    border:1px solid var(--line);border-radius:13px;padding:11px 16px;margin-bottom:8px;
+    font-family:'IBM Plex Mono',monospace;font-size:14.5px;direction:ltr;animation:slideIn .3s both;
+  }
+  .lap-row .n{color:var(--mut);font-family:'Tajawal';font-size:13px}
+  .lap-row .diff{font-size:12px}
+  .lap-row.best{border-color:#2ed57366}
+  .lap-row.best .diff{color:var(--grn)}
+  .lap-row.worst{border-color:#ff475766}
+  .lap-row.worst .diff{color:var(--red)}
+  .lap-row .tot{color:var(--mut);font-size:12.5px}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:28px;opacity:.7}
+  @keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>سَباق ⏱️ <span>ساعة إيقاف</span></h1></header>
+
+  <div class="display">
+    <div class="time" id="time">00:00<span class="ms">.00</span></div>
+    <div class="lap-cur" id="lapCur"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="startBtn">ابدأ</button>
+    <button class="btn" id="lapBtn" disabled>لفة</button>
+  </div>
+
+  <div class="laps" id="lapsBox">
+    <h2>اللفات</h2>
+    <div id="laps"></div>
+  </div>
+
+  <footer>دقة بالمللي ثانية — الشاشة السوداء بتوفر بطارية OLED 🔋</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let t0=0,elapsed=0,raf=null,running=false,laps=[],lastLapAt=0;
+function fmt(ms,withMs=true){
+  const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,c=Math.floor(ms/10)%100;
+  const base=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  return withMs?base+'.'+String(c).padStart(2,'0'):base;
+}
+function draw(){
+  const now=running?elapsed+(performance.now()-t0):elapsed;
+  const parts=fmt(now).split('.');
+  $('time').innerHTML=parts[0]+'<span class="ms">.'+parts[1]+'</span>';
+  if(running&&laps.length)$('lapCur').textContent='لفة '+(laps.length+1)+': '+fmt(now-lastLapAt);
+  if(running)raf=requestAnimationFrame(draw);
+}
+$('startBtn').addEventListener('click',()=>{
+  if(running){
+    running=false;elapsed+=performance.now()-t0;cancelAnimationFrame(raf);
+    $('startBtn').textContent='كَمّل';$('startBtn').classList.remove('stop');
+    $('lapBtn').textContent='صِفّر';
+  }else{
+    running=true;t0=performance.now();draw();
+    $('startBtn').textContent='قِف';$('startBtn').classList.add('stop');
+    $('lapBtn').textContent='لفة';$('lapBtn').disabled=false;
+    if(navigator.vibrate)navigator.vibrate(15);
+  }
+});
+$('lapBtn').addEventListener('click',()=>{
+  if(running){
+    const now=elapsed+(performance.now()-t0);
+    laps.unshift({n:laps.length+1,lap:now-lastLapAt,total:now});
+    lastLapAt=now;renderLaps();
+    if(navigator.vibrate)navigator.vibrate(10);
+  }else{
+    running=false;elapsed=0;laps=[];lastLapAt=0;cancelAnimationFrame(raf);
+    $('time').innerHTML='00:00<span class="ms">.00</span>';$('lapCur').textContent='';
+    $('startBtn').textContent='ابدأ';$('lapBtn').textContent='لفة';$('lapBtn').disabled=true;
+    renderLaps();
+  }
+});
+function renderLaps(){
+  const box=$('laps');$('lapsBox').classList.toggle('has',laps.length>0);
+  if(!laps.length){box.innerHTML='';return}
+  let best=Infinity,bestI=-1,worst=0,worstI=-1;
+  laps.forEach((l,i)=>{if(l.lap<best){best=l.lap;bestI=i}if(l.lap>worst){worst=l.lap;worstI=i}});
+  box.innerHTML=laps.map((l,i)=>{
+    const cls=laps.length>1?(i===bestI?'best':i===worstI?'worst':''):'';
+    const tag=i===bestI&&laps.length>1?'⚡':i===worstI&&laps.length>1?'🐢':'';
+    return `<div class="lap-row ${cls}"><span class="n">لفة ${l.n} ${tag}</span><span class="diff">${fmt(l.lap)}</span><span class="tot">${fmt(l.total,false)}</span></div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
