@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>دُكان — حاسبة النوم الصح</title>
+<meta name="description" content="اصحى منتعش: احسب أفضل مواعيد النوم والصحيان على أساس دورات النوم (90 دقيقة).">
+<meta name="theme-color" content="#0a0e27">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230a0e27'/%3E%3Cpath d='M62 24a28 28 0 100 52 24 24 0 010-52z' fill='%23ffd97b'/%3E%3Ccircle cx='70' cy='34' r='4' fill='%23ffd97b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0e27;--card:#141a3d;--line:#232a55;--txt:#eef0ff;--mut:#8a90c2;--moon:#ffd97b;--acc:#7c8ef8}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--txt);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:22px 16px 48px;overflow-x:hidden;
+  }
+  .sky{position:fixed;inset:0;pointer-events:none}
+  .sky i{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:.4;animation:tw 4s ease-in-out infinite}
+  .moon{position:absolute;top:-40px;left:-40px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#ffe9b0,#ffd97b 60%,#e8b95a);opacity:.14;filter:blur(2px)}
+  @keyframes tw{0%,100%{opacity:.1}50%{opacity:.6}}
+  .wrap{width:100%;max-width:430px;position:relative}
+  header{text-align:center;margin:8px 0 22px;animation:down .7s both}
+  .zzz{font-size:40px;display:block;margin-bottom:6px}
+  h1{font-size:26px;font-weight:800}
+  h1 span{color:var(--moon)}
+  .sub{color:var(--mut);font-size:13.5px;margin-top:4px;line-height:1.7}
+  .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:18px;animation:up .6s .1s both}
+  .tab{
+    flex:1;font-family:inherit;font-size:14px;font-weight:700;color:var(--mut);cursor:pointer;
+    background:transparent;border:none;border-radius:12px;padding:11px;transition:all .25s;
+  }
+  .tab.active{background:var(--acc);color:#0a0e27}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;animation:up .6s .2s both}
+  label.lbl{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:8px}
+  input[type=time]{
+    width:100%;background:#0a0e27;border:1px solid var(--line);border-radius:14px;color:var(--txt);
+    font-family:inherit;font-size:20px;font-weight:800;padding:14px;text-align:center;outline:none;
+  }
+  input[type=time]:focus{border-color:var(--acc)}
+  .btn{
+    width:100%;font-family:inherit;font-size:16px;font-weight:800;border:none;cursor:pointer;color:#0a0e27;
+    background:linear-gradient(135deg,var(--moon),#ffb347);border-radius:14px;padding:15px;margin-top:16px;
+    box-shadow:0 12px 30px -12px #ffd97b80;transition:transform .15s;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.alt{background:linear-gradient(135deg,var(--acc),#a78bfa);color:#fff;box-shadow:0 12px 30px -12px #7c8ef880}
+  #results{margin-top:18px;display:none}
+  .times{display:flex;flex-direction:column;gap:9px}
+  .slot{
+    display:flex;justify-content:space-between;align-items:center;background:#0a0e27;
+    border:1px solid var(--line);border-radius:14px;padding:13px 16px;animation:pop .4s both;
+  }
+  .slot:nth-child(2){animation-delay:.06s}.slot:nth-child(3){animation-delay:.12s}.slot:nth-child(4){animation-delay:.18s}.slot:nth-child(5){animation-delay:.24s}.slot:nth-child(6){animation-delay:.3s}
+  .slot .t{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--moon)}
+  .slot .c{font-size:12px;color:var(--mut)}
+  .slot.best{border-color:var(--moon);background:#1a2045}
+  .slot.best .badge{background:var(--moon);color:#0a0e27;font-size:10.5px;font-weight:800;border-radius:99px;padding:3px 9px;margin-right:8px}
+  .note{color:var(--mut);font-size:12.5px;text-align:center;margin-top:14px;line-height:1.9}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:24px;opacity:.7}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="sky" id="sky"><div class="moon"></div></div>
+<div class="wrap">
+  <header>
+    <span class="zzz">😴</span>
+    <h1>دُكان <span>النوم الصح</span></h1>
+    <p class="sub">النوم بيشتغل بدورات 90 دقيقة — صحيتك في نص دورة بتخليني زومبي 🧟<br>احنا بنحسبلك تصحى إمتى بين دورتين</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" id="tabWake">هصحى الساعة…</button>
+    <button class="tab" id="tabNow">هنام دلوقتي</button>
+  </div>
+
+  <div class="card">
+    <div id="wakePane">
+      <label class="lbl" for="wakeAt">عايز تصحى الساعة كام؟</label>
+      <input type="time" id="wakeAt" value="07:00">
+      <button class="btn" id="calcWake">احسب مواعيد النوم 🌙</button>
+    </div>
+    <div id="nowPane" style="display:none">
+      <div class="note" style="margin-top:0;margin-bottom:14px">بنفترض إنك بتاخد ربع ساعة عشان تنام — هنحسب من دلوقتي</div>
+      <button class="btn alt" id="calcNow">إمتى أصحى؟ ⏰</button>
+    </div>
+
+    <div id="results">
+      <div class="times" id="times"></div>
+      <div class="note">💡 أحسن اختيار 5-6 دورات (7.5-9 ساعات). الحساب بيضيف 15 دقيقة عشان تغفى فيهم.</div>
+    </div>
+  </div>
+
+  <footer>نومك أحسن من أي قهوة ☕→😴</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const sky=$('sky');
+for(let i=0;i<50;i++){const s=document.createElement('i');s.style.cssText=`top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*4}s`;sky.appendChild(s)}
+const FALL=15,CYCLE=90;
+function fmt(d){return d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
+function show(list,label){
+  $('times').innerHTML=list.map((d,i)=>{
+    const cycles=list.length-i;
+    const best=cycles===6||cycles===5;
+    return `<div class="slot ${best?'best':''}"><span class="t">${fmt(d)}</span><span class="c">${label} — ${cycles} دورة (${(cycles*CYCLE/60).toFixed(1)} ساعة)</span>${best?'<span class="badge">الأحسن</span>':''}</div>`;
+  }).join('');
+  $('results').style.display='block';
+}
+$('tabWake').addEventListener('click',()=>{
+  $('tabWake').classList.add('active');$('tabNow').classList.remove('active');
+  $('wakePane').style.display='block';$('nowPane').style.display='none';$('results').style.display='none';
+});
+$('tabNow').addEventListener('click',()=>{
+  $('tabNow').classList.add('active');$('tabWake').classList.remove('active');
+  $('nowPane').style.display='block';$('wakePane').style.display='none';$('results').style.display='none';
+});
+$('calcWake').addEventListener('click',()=>{
+  const v=$('wakeAt').value;if(!v)return;
+  const [h,m]=v.split(':').map(Number);
+  const wake=new Date();wake.setHours(h,m,0,0);
+  if(wake<new Date())wake.setDate(wake.getDate()+1);
+  const list=[];
+  for(let c=6;c>=1;c--)list.push(new Date(wake.getTime()-(c*CYCLE+FALL)*60000));
+  show(list,'نام الساعة');
+});
+$('calcNow').addEventListener('click',()=>{
+  const now=new Date();
+  const list=[];
+  for(let c=6;c>=1;c--)list.push(new Date(now.getTime()+(FALL+c*CYCLE)*60000));
+  show(list,'صحى الساعة');
+});
+</script>
+</body>
+</html>
