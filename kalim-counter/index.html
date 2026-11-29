@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>كَلِم — عداد الكلمات والحروف</title>
+<meta name="description" content="عداد كلمات وحروف فوري للنصوص العربية والإنجليزية: وقت القراءة، الجمل، أكثر الكلمات تكرارًا.">
+<meta name="theme-color" content="#0e1626">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230e1626'/%3E%3Cpath d='M25 30h50M25 46h34M25 62h42' stroke='%236db9ff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1626; --card:#152238; --line:#22334f; --txt:#e8f0fb; --mut:#7f95b5;
+    --acc:#6db9ff; --acc2:#a78bfa; --ok:#5eead4;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--txt);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 44px;
+  }
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(700px 400px at 80% -5%,#6db9ff12,transparent 60%),radial-gradient(600px 400px at 5% 105%,#a78bfa10,transparent 60%)}
+  .wrap{width:100%;max-width:480px;position:relative}
+  header{text-align:center;margin:6px 0 20px;animation:down .7s cubic-bezier(.2,.8,.2,1) both}
+  h1{font-size:26px;font-weight:800}
+  h1 span{color:var(--acc)}
+  .sub{color:var(--mut);font-size:14px;margin-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;animation:up .6s .1s both}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 8px;text-align:center;
+    transition:transform .2s,border-color .2s;
+  }
+  .stat:hover{transform:translateY(-2px);border-color:#6db9ff55}
+  .stat b{display:block;font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--acc);transition:all .15s}
+  .stat:nth-child(2) b{color:var(--acc2)}
+  .stat:nth-child(3) b{color:var(--ok)}
+  .stat:nth-child(4) b{color:#f9a8d4}
+  .stat:nth-child(5) b{color:#fbbf24}
+  .stat:nth-child(6) b{color:#93c5fd}
+  .stat span{font-size:11.5px;color:var(--mut);font-weight:500}
+  .editor{position:relative;animation:up .6s .2s both}
+  textarea{
+    width:100%;min-height:220px;background:var(--card);border:1px solid var(--line);border-radius:18px;
+    color:var(--txt);font-family:'IBM Plex Sans Arabic','Tajawal',sans-serif;font-size:16.5px;line-height:1.9;
+    padding:18px;resize:vertical;outline:none;transition:border-color .2s,box-shadow .2s;caret-color:var(--acc);
+  }
+  textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px #6db9ff22}
+  textarea::placeholder{color:#7f95b566}
+  .tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .tbtn{
+    font-family:inherit;font-size:12.5px;font-weight:700;color:var(--mut);cursor:pointer;
+    background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 14px;transition:all .2s;
+  }
+  .tbtn:hover{color:var(--txt);border-color:#6db9ff66}
+  .tbtn:active{transform:scale(.95)}
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;
+    animation:up .6s .3s both;
+  }
+  .panel h2{font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .freq{display:flex;flex-wrap:wrap;gap:8px}
+  .freq .f{
+    background:#0e1626;border:1px solid var(--line);border-radius:12px;padding:7px 13px;font-size:13.5px;
+    display:flex;align-items:center;gap:8px;animation:pop .3s both;
+  }
+  .freq .f b{color:var(--acc);font-variant-numeric:tabular-nums;font-size:12px;background:#6db9ff1c;border-radius:8px;padding:2px 8px}
+  .empty{color:var(--mut);font-size:13.5px;text-align:center;padding:8px}
+  .readbar{margin-top:14px}
+  .readbar .t{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-bottom:7px}
+  .readbar .t b{color:var(--ok)}
+  .bar{height:8px;background:#0e1626;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--acc));border-radius:99px;transition:width .4s ease}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:26px;opacity:.75}
+  @keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>كَلِم ✍️ <span>عداد النصوص</span></h1>
+    <p class="sub">كلمات، حروف، جمل، وقت قراءة — كل ده لحظي وأنت بتكتب</p>
+  </header>
+
+  <div class="grid">
+    <div class="stat"><b id="words">0</b><span>كلمة</span></div>
+    <div class="stat"><b id="chars">0</b><span>حرف</span></div>
+    <div class="stat"><b id="charsNs">0</b><span>حرف بدون مسافات</span></div>
+    <div class="stat"><b id="sents">0</b><span>جملة</span></div>
+    <div class="stat"><b id="paras">0</b><span>فقرة</span></div>
+    <div class="stat"><b id="readT">0</b><span>دقيقة قراءة</span></div>
+  </div>
+
+  <div class="editor">
+    <textarea id="txt" placeholder="ابدأ اكتب أو الصق النص هنا…" dir="auto" spellcheck="false"></textarea>
+    <div class="tools">
+      <button class="tbtn" id="paste">📋 لصق</button>
+      <button class="tbtn" id="copy">نسخ النص</button>
+      <button class="tbtn" id="sample">جرّب نص عشوائي</button>
+      <button class="tbtn" id="clear">مسح</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>🔁 أكثر الكلمات تكرارًا</h2>
+    <div class="freq" id="freq"><div class="empty">اكتب شوية نص وهتظهر هنا…</div></div>
+    <div class="readbar">
+      <div class="t"><span>طول النص مقارنة بمقال متوسط (٥٠٠ كلمة)</span><b id="readPct">0%</b></div>
+      <div class="bar"><i id="readFill"></i></div>
+    </div>
+  </div>
+
+  <footer>نصك مبيطلعش من جهازك أبدًا 🔒</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const txt=$('txt');
+const STOP=new Set(['في','من','على','إلى','عن','أن','إن','كان','ما','لا','لم','لن','هذا','هذه','ذلك','التي','الذي','أو','ثم','قد','كل','بعد','هو','هي','the','a','an','and','or','of','to','in','is','it','that','this','for','on','with','as','are','was']);
+let t=null;
+function analyze(){
+  const s=txt.value;
+  const chars=s.length;
+  const charsNs=s.replace(/\s/g,'').length;
+  const wordsArr=s.trim()?s.trim().split(/\s+/):[];
+  const words=wordsArr.length;
+  const sents=(s.match(/[.!؟?…]+(?=\s|$)|(?<=^|\n)[^.!؟?…\n]+[.!؟?…]/g)||[]).length|| (s.trim()?1:0);
+  const paras=s.trim()?s.trim().split(/\n\s*\n/).length:0;
+  const mins=words/200;
+  animateNum('words',words);animateNum('chars',chars);animateNum('charsNs',charsNs);
+  animateNum('sents',sents);animateNum('paras',paras);
+  $('readT').textContent=mins<1?Math.round(mins*60)+' ث':mins.toFixed(1);
+  const pct=Math.min(100,Math.round(words/500*100));
+  $('readPct').textContent=pct+'%';$('readFill').style.width=pct+'%';
+
+  const freq={};
+  wordsArr.forEach(w=>{
+    const c=w.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g,'').toLowerCase();
+    if(c.length<2||STOP.has(c))return;
+    freq[c]=(freq[c]||0)+1;
+  });
+  const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  $('freq').innerHTML=top.length?top.map(([w,c],i)=>`<div class="f" style="animation-delay:${i*40}ms">${w}<b>${c}</b></div>`).join(''):'<div class="empty">اكتب شوية نص وهتظهر هنا…</div>';
+}
+const prev={};
+function animateNum(id,v){
+  const el=$(id),from=prev[id]||0;prev[id]=v;
+  if(from===v){el.textContent=v.toLocaleString('ar-EG');return}
+  const t0=performance.now(),dur=250;
+  requestAnimationFrame(function f(t){
+    const p=Math.min(1,(t-t0)/dur);
+    el.textContent=Math.round(from+(v-from)*p).toLocaleString('ar-EG');
+    if(p<1)requestAnimationFrame(f);
+  });
+}
+txt.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(analyze,120)});
+$('paste').addEventListener('click',async()=>{try{const s=await navigator.clipboard.readText();if(s){txt.value=s;analyze()}else toast('الحافظة فاضية')}catch(e){toast('اسمح بالحافظة من المتصفح')}});
+$('copy').addEventListener('click',async()=>{if(!txt.value)return toast('مفيش نص');await navigator.clipboard.writeText(txt.value);toast('اتنسخ ✅')});
+$('clear').addEventListener('click',()=>{txt.value='';analyze();txt.focus()});
+$('sample').addEventListener('click',()=>{
+  txt.value='الكتابة هي الطريقة الوحيدة التي نستطيع بها أن نفكر بصوت عالٍ. عندما تكتب كلمة بعد كلمة، تكتشف أن الأفكار لم تكن موجودة من قبل، بل وُلدت بين السطور. لهذا يحب الكُتّاب الورقة البيضاء رغم أنها ترعبهم: فهي المرآة الوحيدة التي لا تكذب.\n\nاكتب كل يوم، حتى لو سطرًا واحدًا. السطر الواحد يكسر الجليد، والجليد إذا انكسر سال النهر.';
+  analyze();
+});
+function toast(m){
+  let el=document.querySelector('.toastEl');
+  if(!el){el=document.createElement('div');el.className='toastEl';
+    el.style.cssText='position:fixed;bottom:26px;left:50%;transform:translate(-50%,70px);opacity:0;background:#152238;border:1px solid #6db9ff44;color:#6db9ff;font-weight:700;font-size:14px;padding:11px 22px;border-radius:99px;transition:all .3s;z-index:9;font-family:inherit';
+    document.body.appendChild(el)}
+  el.textContent=m;requestAnimationFrame(()=>{el.style.transform='translate(-50%,0)';el.style.opacity='1'});
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.style.transform='translate(-50%,70px)';el.style.opacity='0'},2000);
+}
+analyze();
+</script>
+</body>
+</html>
