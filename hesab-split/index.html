@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>الحِساب — قسّم الفاتورة في ثانية</title>
+<meta name="description" content="فاتورة المطعم عليكم كلكم؟ احسب نصيب كل واحد بالبقشيش في ثانية — بدون حرج ولا آلة حاسبة.">
+<meta name="theme-color" content="#14261c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2314261c'/%3E%3Crect x='30' y='18' width='40' height='64' rx='6' fill='%23fefce8'/%3E%3Cpath d='M40 32h20M40 42h20M40 52h12' stroke='%2314261c' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M62 62l8 8 12-14' stroke='%2322c55e' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#14261c;--card:#1c3529;--line:#2a4a3a;--txt:#f0fdf6;--mut:#8fb8a3;--grn:#22c55e;--gold:#fde047}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 48px}
+  .wrap{width:100%;max-width:430px}
+  header{text-align:center;margin:6px 0 20px;animation:down .6s both}
+  h1{font-size:26px;font-weight:800}
+  h1 span{color:var(--grn)}
+  .sub{color:var(--mut);font-size:14px;margin-top:4px}
+  .receipt{
+    background:#fefce8;color:#1a2e22;border-radius:4px;padding:22px 20px;position:relative;
+    box-shadow:0 20px 44px -18px #000a;animation:up .6s .15s both;
+    background-image:repeating-linear-gradient(0deg,transparent,transparent 26px,#00000008 26px);
+  }
+  .receipt::before,.receipt::after{
+    content:'';position:absolute;left:0;right:0;height:12px;
+    background:radial-gradient(circle at 8px -2px,transparent 7px,#fefce8 8px);
+    background-size:16px 12px;
+  }
+  .receipt::before{top:-6px;transform:rotate(180deg)}
+  .receipt::after{bottom:-6px}
+  .r-head{text-align:center;border-bottom:2px dashed #1a2e2244;padding-bottom:12px;margin-bottom:14px}
+  .r-head .t{font-size:19px;font-weight:800}
+  .r-head .d{font-size:12px;color:#1a2e2299;margin-top:2px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;font-size:15px}
+  .row input{
+    width:96px;background:#fff;border:1.5px solid #1a2e2233;border-radius:9px;color:#1a2e22;
+    font-family:inherit;font-size:16px;font-weight:800;text-align:center;padding:8px;outline:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .row input:focus{border-color:var(--grn)}
+  .people{display:flex;align-items:center;gap:10px}
+  .pbtn{
+    width:38px;height:38px;border-radius:50%;border:1.5px solid #1a2e2233;background:#fff;color:#1a2e22;
+    font-size:20px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .15s;
+  }
+  .pbtn:active{transform:scale(.9)}
+  .people b{min-width:44px;text-align:center;font-size:19px;font-variant-numeric:tabular-nums}
+  .tips{display:flex;gap:7px}
+  .tip{
+    font-family:inherit;font-size:13px;font-weight:800;padding:8px 13px;border-radius:99px;cursor:pointer;
+    background:#fff;border:1.5px solid #1a2e2233;color:#1a2e22;transition:all .2s;
+  }
+  .tip.sel{background:var(--grn);color:#fff;border-color:var(--grn)}
+  .divider{border-top:2px dashed #1a2e2244;margin:10px 0}
+  .res-row{display:flex;justify-content:space-between;font-size:14.5px;padding:5px 2px;color:#1a2e22cc}
+  .res-row b{font-variant-numeric:tabular-nums}
+  .big{
+    display:flex;justify-content:space-between;align-items:center;margin-top:10px;
+    background:#1a2e22;color:#fefce8;border-radius:12px;padding:14px 16px;
+  }
+  .big .l{font-size:14px;font-weight:700}
+  .big .v{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--gold)}
+  .big .v small{font-size:13px;font-weight:500;color:#fefce899}
+  .round{margin-top:10px;text-align:center;font-size:13px;color:#1a2e2299}
+  .round b{color:#1a2e22;cursor:pointer;border-bottom:2px dotted var(--grn)}
+  .actions{display:flex;gap:10px;margin-top:20px;animation:up .6s .25s both}
+  .share{
+    flex:1;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;color:var(--txt);
+    background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;transition:all .2s;
+  }
+  .share:hover{border-color:var(--grn)}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:26px;opacity:.8}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>الحِساب 🧾 <span>من غير حرج</span></h1>
+    <p class="sub">الفاتورة على كام واحد؟ سيبها علينا</p>
+  </header>
+
+  <div class="receipt">
+    <div class="r-head">
+      <div class="t">فاتورة السهرة 🍽️</div>
+      <div class="d" id="dateLine"></div>
+    </div>
+
+    <div class="row"><span>💰 إجمالي الفاتورة</span><input type="number" id="bill" placeholder="0" inputmode="decimal" min="0"></div>
+    <div class="row">
+      <span>👥 عدد الأشخاص</span>
+      <div class="people"><button class="pbtn" id="minus">−</button><b id="ppl">2</b><button class="pbtn" id="plus">＋</button></div>
+    </div>
+    <div class="row">
+      <span>🤝 بقشيش</span>
+      <div class="tips">
+        <button class="tip" data-t="0">0%</button>
+        <button class="tip sel" data-t="10">10%</button>
+        <button class="tip" data-t="15">15%</button>
+        <button class="tip" data-t="20">20%</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="res-row"><span>الفاتورة</span><b id="rBill">0 جنيه</b></div>
+    <div class="res-row"><span>البقشيش</span><b id="rTip">0 جنيه</b></div>
+    <div class="res-row"><span>الإجمالي</span><b id="rTotal">0 جنيه</b></div>
+
+    <div class="big">
+      <span class="l">نصيب كل واحد 👇</span>
+      <span class="v" id="rEach">0 <small>جنيه</small></span>
+    </div>
+    <div class="round" id="roundRow" style="display:none">أو خلّيها <b id="roundUp"></b> وكّرمها 😌</div>
+  </div>
+
+  <div class="actions">
+    <button class="share" id="copyRes">📋 انسخ النتيجة</button>
+  </div>
+
+  <footer>الحسبة على جهازك — البقشيش في مصر عادة 10-12% 🤝</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+$('dateLine').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+let people=2,tipPct=10;
+function num(n){return n.toLocaleString('en-US',{maximumFractionDigits:2})}
+function calc(){
+  const bill=parseFloat($('bill').value)||0;
+  const tip=bill*tipPct/100,total=bill+tip,each=total/people;
+  $('rBill').textContent=num(bill)+' جنيه';
+  $('rTip').textContent=num(tip)+' جنيه';
+  $('rTotal').textContent=num(total)+' جنيه';
+  $('rEach').innerHTML=num(each)+' <small>جنيه</small>';
+  if(each>0&&each%5!==0){
+    $('roundRow').style.display='block';
+    $('roundUp').textContent=num(Math.ceil(each/5)*5)+' جنيه';
+  }else $('roundRow').style.display='none';
+}
+$('bill').addEventListener('input',calc);
+$('plus').addEventListener('click',()=>{people=Math.min(50,people+1);$('ppl').textContent=people;calc()});
+$('minus').addEventListener('click',()=>{people=Math.max(1,people-1);$('ppl').textContent=people;calc()});
+document.querySelectorAll('.tip').forEach(b=>b.addEventListener('click',()=>{
+  tipPct=+b.dataset.t;
+  document.querySelectorAll('.tip').forEach(x=>x.classList.toggle('sel',x===b));
+  calc();
+}));
+$('roundUp').addEventListener('click',()=>{
+  const bill=parseFloat($('bill').value)||0;
+  const each=Math.ceil((bill*(1+tipPct/100)/people)/5)*5;
+  $('bill').value=(each*people/(1+tipPct/100)).toFixed(0);
+  calc();
+});
+$('copyRes').addEventListener('click',async()=>{
+  const bill=parseFloat($('bill').value)||0;
+  if(!bill)return;
+  const tip=bill*tipPct/100,each=(bill+tip)/people;
+  const txt=`🧾 فاتورتنا: ${num(bill)} جنيه + بقشيش ${tipPct}% = ${num(bill+tip)} جنيه\n👥 على ${people} أشخاص: نصيب كل واحد ${num(each)} جنيه`;
+  try{await navigator.clipboard.writeText(txt);$('copyRes').textContent='اتنسخت ✅';setTimeout(()=>$('copyRes').textContent='📋 انسخ النتيجة',1600)}catch(e){}
+});
+calc();
+</script>
+</body>
+</html>
