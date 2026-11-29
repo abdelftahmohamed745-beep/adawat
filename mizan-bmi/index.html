@@ -96,7 +96,7 @@ function upd(){
   else if(bmi<30){cat='زيادة بسيطة 🙂';color='var(--over)'}
   else{cat='زيادة محتاجة انتباه ⚠️';color='var(--obese)'}
   $('bmiCat').textContent=cat;$('bmiCat').style.color=color;$('bmiNum').style.color=color;
-  const pos=Math.min(97,Math.max(3,(bmi-15)/25*100));
+  const pos=Math.min(97,Math.max(3,100-(bmi-15)/25*100));
   $('marker').style.left=pos+'%';
   const lo=18.5*(H/100)**2,hi=24.9*(H/100)**2;
   $('ideal').textContent=Math.round(lo)+' - '+Math.round(hi)+' كيلو';
