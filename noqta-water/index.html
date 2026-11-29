@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>نُقطة — عدّاد المياه اليومي</title>
+<meta name="description" content="اشرب مياه كفاية: هدف يومي على وزنك، عدّاد أكواب بضغطة، وتقدم متحرك.">
+<meta name="theme-color" content="#0a3d62">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230a3d62'/%3E%3Cpath d='M50 18c-12 14-20 26-20 38a20 20 0 0040 0c0-12-8-24-20-38z' fill='%2338bdf8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a3d62;--card:#0e4a75;--line:#1a609a;--txt:#eef8ff;--mut:#8ec3e8;--water:#38bdf8;--deep:#0284c7}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 48px}
+  .wrap{width:100%;max-width:420px}
+  header{text-align:center;margin:6px 0 18px;animation:down .6s both}
+  h1{font-size:26px;font-weight:800}
+  h1 span{color:var(--water)}
+  .sub{color:var(--mut);font-size:13.5px;margin-top:4px}
+  .tank-wrap{display:grid;place-items:center;margin:8px 0 18px;animation:up .6s .15s both}
+  .tank{
+    position:relative;width:190px;height:260px;border:4px solid var(--line);border-radius:28px;
+    overflow:hidden;background:#082c48;
+  }
+  .water{
+    position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,var(--water),var(--deep));
+    height:0%;transition:height .8s cubic-bezier(.2,.8,.2,1);
+  }
+  .water::before{
+    content:'';position:absolute;top:-14px;left:-50%;width:200%;height:26px;
+    background:radial-gradient(circle at 50% 0,#082c48 12px,transparent 13px);
+    background-size:44px 26px;animation:wave 2.6s linear infinite;
+  }
+  @keyframes wave{to{transform:translateX(44px)}}
+  .tank .pct{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;
+    text-shadow:0 2px 10px #082c48;
+  }
+  .tank .pct b{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums}
+  .tank .pct span{font-size:13px;font-weight:700}
+  .quick-btns{display:flex;gap:10px;justify-content:center;animation:up .6s .25s both}
+  .cup{
+    font-family:inherit;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--txt);
+    border-radius:18px;padding:14px 18px;text-align:center;transition:all .2s;
+  }
+  .cup:hover{border-color:var(--water);transform:translateY(-3px)}
+  .cup:active{transform:scale(.94)}
+  .cup .e{font-size:24px;display:block}
+  .cup .v{font-size:12.5px;font-weight:700;margin-top:4px}
+  .cup.minus .e{font-size:18px}
+  .settings{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;animation:up .6s .35s both}
+  .settings .t{font-size:13px;color:var(--mut);font-weight:700;margin-bottom:10px;text-align:center}
+  .goal-row{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14.5px}
+  .goal-row input{
+    width:70px;background:#082c48;border:1.5px solid var(--line);border-radius:11px;color:var(--txt);
+    font-family:inherit;font-size:16px;font-weight:800;text-align:center;padding:8px;outline:none;
+  }
+  .goal-row input:focus{border-color:var(--water)}
+  .log{margin-top:18px;animation:up .6s .45s both}
+  .log .t{font-size:13px;color:var(--mut);font-weight:700;margin-bottom:8px}
+  .log .item{
+    display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:10px 15px;margin-bottom:7px;font-size:13.5px;animation:slideIn .3s both;
+  }
+  .log .item b{color:var(--water);font-variant-numeric:tabular-nums}
+  .log .item span{color:var(--mut);font-size:12px}
+  .celebrate{position:fixed;inset:0;display:none;place-items:center;z-index:20;pointer-events:none}
+  .celebrate.show{display:grid}
+  .celebrate div{
+    background:#082c48ee;border:2px solid var(--water);border-radius:24px;padding:30px 40px;text-align:center;
+    font-size:22px;font-weight:800;animation:pop .5s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:26px;opacity:.8}
+  @keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>نُقطة 💧 <span>عدّاد المياه</span></h1>
+    <p class="sub">جسمك ٧٠٪ مياه — خلّيها مظبوطة</p>
+  </header>
+
+  <div class="tank-wrap">
+    <div class="tank">
+      <div class="water" id="water"></div>
+      <div class="pct"><b id="ml">0</b><span>من <span id="goalLbl">2000</span> مل</span></div>
+    </div>
+  </div>
+
+  <div class="quick-btns">
+    <button class="cup" data-v="250"><span class="e">🥛</span><span class="v">كوب 250</span></button>
+    <button class="cup" data-v="500"><span class="e">🍶</span><span class="v">زجاجة 500</span></button>
+    <button class="cup" data-v="750"><span class="e">🍼</span><span class="v">كبيرة 750</span></button>
+    <button class="cup minus" data-v="-250"><span class="e">↩️</span><span class="v">تراجع</span></button>
+  </div>
+
+  <div class="settings">
+    <div class="t">هدفك اليومي (وزنك × 33 مل تقريبًا)</div>
+    <div class="goal-row">
+      <input type="number" id="weight" placeholder="وزنك" min="20" max="250"> كيلو ←
+      <b id="sugg">—</b> مل
+      <button class="cup" id="applyGoal" style="padding:8px 14px;font-size:13px">طبّق</button>
+    </div>
+  </div>
+
+  <div class="log" id="logBox" style="display:none">
+    <div class="t">النهاردة شربت</div>
+    <div id="log"></div>
+  </div>
+
+  <footer>بيتصفّر لوحده كل يوم جديد 🌅</footer>
+</div>
+<div class="celebrate" id="cel"><div>🎉 وصلت لهدفك!<br><span style="font-size:14px;color:var(--mut)">يومك كمل مظبوط 💧</span></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toDateString();
+let state={date:today,ml:0,goal:2000,log:[]};
+try{const s=JSON.parse(localStorage.getItem('noqta-water'));if(s&&s.date===today)state=s;else if(s)state.goal=s.goal}catch(e){}
+let celebrated=state.ml>=state.goal;
+
+function save(){localStorage.setItem('noqta-water',JSON.stringify(state))}
+function render(){
+  const pct=Math.min(100,state.ml/state.goal*100);
+  $('water').style.height=pct+'%';
+  $('ml').textContent=state.ml.toLocaleString('en-US');
+  $('goalLbl').textContent=state.goal.toLocaleString('en-US');
+  $('logBox').style.display=state.log.length?'block':'none';
+  $('log').innerHTML=state.log.slice(-5).reverse().map(l=>`<div class="item"><b>+${l.v} مل</b><span>${l.t}</span></div>`).join('');
+}
+document.querySelectorAll('.cup[data-v]').forEach(b=>b.addEventListener('click',()=>{
+  const v=+b.dataset.v;
+  const before=state.ml;
+  state.ml=Math.max(0,state.ml+v);
+  if(v>0)state.log.push({v,t:new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})});
+  save();render();
+  if(navigator.vibrate)navigator.vibrate(15);
+  if(before<state.goal&&state.ml>=state.goal&&!celebrated){
+    celebrated=true;$('cel').classList.add('show');
+    if(navigator.vibrate)navigator.vibrate([100,50,100,50,200]);
+    setTimeout(()=>$('cel').classList.remove('show'),2600);
+  }
+}));
+$('applyGoal').addEventListener('click',()=>{
+  const w=+$('weight').value;
+  if(!w)return;
+  state.goal=Math.round(w*33/250)*250;
+  celebrated=state.ml>=state.goal;
+  $('sugg').textContent=state.goal.toLocaleString('en-US');
+  save();render();
+});
+render();
+</script>
+</body>
+</html>
