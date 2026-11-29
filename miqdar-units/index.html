@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مِقدار — محوّل الوحدات</title>
+<meta name="description" content="حوّل أي وحدة في ثانية: طول، وزن، حرارة، مساحة، حجم، سرعة، بيانات — بواجهة عربية بسيطة.">
+<meta name="theme-color" content="#f4f6fb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23f4f6fb'/%3E%3Cpath d='M28 38h44M60 26l12 12-12 12' stroke='%234f46e5' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M72 62H28M40 50L28 62l12 12' stroke='%23f59e0b' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f4f6fb;--card:#ffffff;--line:#e4e8f4;--txt:#1a2233;--mut:#8a93ab;--acc:#4f46e5;--accSoft:#eef0ff}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--txt);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 48px;
+  }
+  .wrap{width:100%;max-width:440px}
+  header{text-align:center;margin:6px 0 20px;animation:down .6s both}
+  h1{font-size:25px;font-weight:800}
+  h1 span{color:var(--acc)}
+  .sub{color:var(--mut);font-size:14px;margin-top:4px}
+  .cats{
+    display:flex;gap:9px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:6px;
+    scrollbar-width:none;animation:up .5s .05s both;
+  }
+  .cats::-webkit-scrollbar{display:none}
+  .cat{
+    font-family:inherit;font-size:13.5px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap;
+    background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:9px 17px;transition:all .25s;
+  }
+  .cat.active{color:#fff;background:var(--acc);border-color:var(--acc);box-shadow:0 8px 20px -8px #4f46e590}
+  .card{
+    background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:20px;
+    box-shadow:0 16px 40px -24px #4f46e533;animation:up .5s .1s both;
+  }
+  .field{margin-bottom:6px}
+  label.lbl{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:7px}
+  .inrow{display:flex;gap:10px}
+  input{
+    flex:1;min-width:0;background:#f8f9fe;border:1.5px solid var(--line);border-radius:14px;color:var(--txt);
+    font-family:inherit;font-size:20px;font-weight:800;padding:13px 15px;outline:none;transition:border-color .2s;
+    font-variant-numeric:tabular-nums;
+  }
+  input:focus{border-color:var(--acc);background:#fff}
+  select{
+    width:132px;background:#f8f9fe;border:1.5px solid var(--line);border-radius:14px;color:var(--txt);
+    font-family:inherit;font-size:14px;font-weight:700;padding:13px 10px;outline:none;cursor:pointer;
+  }
+  select:focus{border-color:var(--acc)}
+  .swap{
+    width:44px;height:44px;margin:10px auto;display:grid;place-items:center;border-radius:50%;
+    background:var(--accSoft);border:1.5px solid #d8dcff;color:var(--acc);cursor:pointer;
+    transition:transform .3s;font-size:18px;
+  }
+  .swap:hover{transform:rotate(180deg)}
+  .result{
+    background:linear-gradient(135deg,var(--accSoft),#f6f0ff);border:1.5px solid #d8dcff;
+    border-radius:14px;padding:14px 16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  }
+  .result b{font-size:26px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;word-break:break-all}
+  .result span{font-size:14px;color:var(--mut);font-weight:700}
+  .quick{margin-top:16px}
+  .quick .t{font-size:12.5px;color:var(--mut);font-weight:700;margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    font-family:inherit;font-size:12.5px;font-weight:700;color:var(--acc);cursor:pointer;
+    background:var(--accSoft);border:1.5px solid #d8dcff;border-radius:99px;padding:7px 13px;transition:all .2s;
+  }
+  .chip:hover{background:#dfe3ff}
+  .chip:active{transform:scale(.95)}
+  .hint{color:var(--mut);font-size:12px;text-align:center;margin-top:14px}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:24px;opacity:.8}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>مِقدار ⇄ <span>محوّل الوحدات</span></h1>
+    <p class="sub">من متر لقدم، من كيلو لرطل — كل التحويلات في مكان واحد</p>
+  </header>
+
+  <div class="cats" id="cats"></div>
+
+  <div class="card">
+    <div class="field">
+      <label class="lbl">من</label>
+      <div class="inrow">
+        <input type="number" id="val" value="1" inputmode="decimal">
+        <select id="fromU"></select>
+      </div>
+    </div>
+    <div class="swap" id="swap">⇅</div>
+    <div class="field">
+      <label class="lbl">إلى</label>
+      <div class="inrow">
+        <div class="result" style="flex:1"><b id="out">—</b><span id="outU"></span></div>
+        <select id="toU"></select>
+      </div>
+    </div>
+
+    <div class="quick">
+      <div class="t">تحويلات سريعة</div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+
+  <div class="hint">اضغط ⇅ عشان تعكس الاتجاه</div>
+  <footer>دقة لحد ٦ أرقام عشرية 📐</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const CATS={
+  len:{n:'📏 طول',u:{m:'متر',km:'كيلومتر',cm:'سنتيمتر',mm:'مليمتر',mi:'ميل',yd:'ياردة',ft:'قدم',in:'بوصة'},f:{m:1,km:1000,cm:.01,mm:.001,mi:1609.344,yd:.9144,ft:.3048,in:.0254},
+       q:[['1','km','mi'],['100','cm','in'],['6','ft','cm']]},
+  wt:{n:'⚖️ وزن',u:{kg:'كيلوجرام',g:'جرام',t:'طن',lb:'رطل (باوند)',oz:'أوقية'},f:{kg:1,g:.001,t:1000,lb:.453592,oz:.0283495},
+      q:[['1','kg','lb'],['500','g','oz'],['75','kg','lb']]},
+  temp:{n:'🌡️ حرارة',u:{c:'مئوية °C',f:'فهرنهايت °F',k:'كلفن K'},temp:true,
+        q:[['37','c','f'],['100','f','c'],['0','c','k']]},
+  area:{n:'🗺️ مساحة',u:{m2:'متر مربع',km2:'كم²',fed:'فدان',qirat:'قيراط',acre:'أكر',ft2:'قدم²'},f:{m2:1,km2:1e6,fed:4200,qirat:175,acre:4046.86,ft2:.092903},
+        q:[['1','fed','m2'],['5','fed','acre'],['1','qirat','m2']]},
+  vol:{n:'🧴 حجم',u:{l:'لتر',ml:'مليلتر',m3:'متر مكعب',cup:'كوب',gal:'جالون أمريكي',ft3:'قدم مكعب'},f:{l:1,ml:.001,m3:1000,cup:.236588,gal:3.78541,ft3:28.3168},
+       q:[['1','gal','l'],['2','cup','ml'],['1','m3','l']]},
+  spd:{n:'🚗 سرعة',u:{kmh:'كم/ساعة',ms:'متر/ثانية',mph:'ميل/ساعة',knot:'عقدة'},f:{kmh:1,ms:3.6,mph:1.60934,knot:1.852},
+       q:[['100','kmh','mph'],['60','mph','kmh'],['10','ms','kmh']]},
+  data:{n:'💾 بيانات',u:{b:'بايت',kb:'كيلوبايت',mb:'ميجابايت',gb:'جيجابايت',tb:'تيرابايت'},f:{b:1,kb:1024,mb:1048576,gb:1073741824,tb:1099511627776},
+        q:[['1','gb','mb'],['500','mb','gb'],['2','tb','gb']]},
+  time:{n:'⏰ وقت',u:{sec:'ثانية',min:'دقيقة',hr:'ساعة',day:'يوم',week:'أسبوع',mon:'شهر (30 يوم)',yr:'سنة'},f:{sec:1,min:60,hr:3600,day:86400,week:604800,mon:2592000,yr:31536000},
+        q:[['1','week','day'],['90','min','hr'],['1','yr','day']]},
+};
+let cat='len';
+const catsEl=$('cats'),fromU=$('fromU'),toU=$('toU'),val=$('val'),out=$('out'),outU=$('outU'),chips=$('chips');
+
+function buildCats(){
+  catsEl.innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="cat ${k===cat?'active':''}" data-k="${k}">${c.n}</button>`).join('');
+}
+function buildUnits(){
+  const c=CATS[cat];
+  const opts=Object.entries(c.u).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+  fromU.innerHTML=opts;toU.innerHTML=opts;
+  toU.selectedIndex=Math.min(1,Object.keys(c.u).length-1);
+  chips.innerHTML=c.q.map(([v,f,t])=>`<button class="chip" data-v="${v}" data-f="${f}" data-t="${t}">${v} ${c.u[f]} ← ${c.u[t]}</button>`).join('');
+  convert();
+}
+function fmt(n){
+  if(!isFinite(n))return '—';
+  if(n!==0&&(Math.abs(n)>=1e12||Math.abs(n)<1e-6))return n.toExponential(4);
+  return (+n.toPrecision(8)).toLocaleString('en-US',{maximumFractionDigits:6});
+}
+function convert(){
+  const c=CATS[cat],v=parseFloat(val.value);
+  if(isNaN(v)){out.textContent='—';outU.textContent='';return}
+  let r;
+  if(c.temp){
+    let celsius=fromU.value==='c'?v:fromU.value==='f'?(v-32)*5/9:v-273.15;
+    r=toU.value==='c'?celsius:toU.value==='f'?celsius*9/5+32:celsius+273.15;
+  }else{
+    r=v*c.f[fromU.value]/c.f[toU.value];
+  }
+  out.textContent=fmt(r);
+  outU.textContent=c.u[toU.value];
+}
+catsEl.addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;cat=b.dataset.k;buildCats();buildUnits()});
+[fromU,toU,val].forEach(el=>el.addEventListener('input',convert));
+$('swap').addEventListener('click',()=>{const f=fromU.value;fromU.value=toU.value;toU.value=f;convert()});
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;val.value=b.dataset.v;fromU.value=b.dataset.f;toU.value=b.dataset.t;convert()});
+buildCats();buildUnits();
+</script>
+</body>
+</html>
