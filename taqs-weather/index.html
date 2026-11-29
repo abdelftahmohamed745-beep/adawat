@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>طَقسك — الجو دلوقتي وبكرة</title>
+<meta name="description" content="حالة الطقس لحظة بلحظة لأي مدينة: حرارة، إحساس حقيقي، رياح، رطوبة، وتوقعات 7 أيام.">
+<meta name="theme-color" content="#0c4a6e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230c4a6e'/%3E%3Ccircle cx='38' cy='38' r='14' fill='%23fbbf24'/%3E%3Cpath d='M32 68a12 12 0 010-24h32a14 14 0 010 28z' fill='%23e0f2fe'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--txt:#f0f9ff;--mut:#a8cfe3;--card:#ffffff14;--line:#ffffff20}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Tajawal',system-ui,sans-serif;color:var(--txt);min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;padding:20px 16px 48px;
+    background:linear-gradient(180deg,#0c4a6e 0%,#075985 45%,#0c4a6e 100%);transition:background 1s;
+  }
+  body.night{background:linear-gradient(180deg,#0f172a 0%,#1e293b 50%,#0f172a 100%)}
+  .wrap{width:100%;max-width:430px}
+  .search{display:flex;gap:10px;margin:6px 0 18px;animation:down .6s both}
+  .search input{
+    flex:1;background:#ffffff14;border:1px solid var(--line);border-radius:14px;color:var(--txt);
+    font-family:inherit;font-size:15.5px;padding:13px 16px;outline:none;backdrop-filter:blur(8px);
+  }
+  .search input::placeholder{color:#ffffff88}
+  .search input:focus{border-color:#7dd3fc}
+  .search button{
+    font-family:inherit;font-size:15px;font-weight:800;color:#0c4a6e;background:#7dd3fc;border:none;
+    border-radius:14px;padding:13px 20px;cursor:pointer;transition:transform .15s;
+  }
+  .search button:active{transform:scale(.95)}
+  .now{text-align:center;padding:10px 0 20px;animation:up .6s .1s both}
+  .now .city{font-size:19px;font-weight:800}
+  .now .cond{color:var(--mut);font-size:14px;margin-top:2px}
+  .now .icon{font-size:76px;line-height:1.3;filter:drop-shadow(0 8px 20px #0004)}
+  .now .temp{font-size:72px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .now .temp small{font-size:30px;color:var(--mut)}
+  .now .feels{color:var(--mut);font-size:13.5px;margin-top:6px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;animation:up .6s .2s both}
+  .cell{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 6px;text-align:center;backdrop-filter:blur(8px)}
+  .cell b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+  .cell span{font-size:11.5px;color:var(--mut)}
+  .days{display:flex;gap:9px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;animation:up .6s .3s both}
+  .days::-webkit-scrollbar{display:none}
+  .day{
+    min-width:86px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:13px 8px;text-align:center;backdrop-filter:blur(8px);
+  }
+  .day .d{font-size:12px;color:var(--mut);font-weight:700}
+  .day .i{font-size:26px;margin:6px 0}
+  .day .mm{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+  .day .mm span{color:var(--mut);font-weight:500}
+  .loading{text-align:center;color:var(--mut);padding:50px;font-size:14.5px}
+  .err{background:#7f1d1d66;border:1px solid #ef444466;color:#fecaca;font-size:13.5px;border-radius:14px;padding:13px;text-align:center;display:none}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:26px;opacity:.8}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="search">
+    <input type="text" id="q" placeholder="مدينتك… (القاهرة، الإسكندرية، دبي)">
+    <button id="go">شوف</button>
+  </div>
+
+  <div class="loading" id="loading">☁️ بنجيب الطقس…</div>
+  <div class="err" id="err"></div>
+
+  <div id="content" style="display:none">
+    <div class="now">
+      <div class="city" id="city"></div>
+      <div class="cond" id="cond"></div>
+      <div class="icon" id="icon">☀️</div>
+      <div class="temp"><span id="temp">--</span><small>°</small></div>
+      <div class="feels" id="feels"></div>
+    </div>
+
+    <div class="grid">
+      <div class="cell"><b id="wind">--</b><span>🌬️ رياح كم/س</span></div>
+      <div class="cell"><b id="hum">--</b><span>💧 رطوبة %</span></div>
+      <div class="cell"><b id="rain">--</b><span>🌧️ احتمال مطر %</span></div>
+      <div class="cell"><b id="uv">--</b><span>☀️ أشعة UV</span></div>
+      <div class="cell"><b id="rise">--</b><span>🌅 شروق</span></div>
+      <div class="cell"><b id="set">--</b><span>🌇 غروب</span></div>
+    </div>
+
+    <div class="days" id="days"></div>
+  </div>
+
+  <footer>بيانات Open-Meteo المفتوحة — بدقة عالية ومجانًا 🛰️</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const WMO={0:['صافي','☀️','🌙'],1:['صافي غالبًا','🌤️','🌙'],2:['غيوم جزئية','⛅','☁️'],3:['غائم','☁️','☁️'],45:['ضباب','🌫️','🌫️'],48:['ضباب متجمد','🌫️','🌫️'],51:['رذاذ خفيف','🌦️','🌧️'],53:['رذاذ','🌦️','🌧️'],55:['رذاذ غزير','🌧️','🌧️'],61:['مطر خفيف','🌦️','🌧️'],63:['مطر','🌧️','🌧️'],65:['مطر غزير','🌧️','🌧️'],66:['مطر متجمد','🌨️','🌨️'],67:['مطر متجمد غزير','🌨️','🌨️'],71:['ثلج خفيف','🌨️','🌨️'],73:['ثلج','❄️','❄️'],75:['ثلج كثيف','❄️','❄️'],77:['حبيبات ثلج','🌨️','🌨️'],80:['زخات خفيفة','🌦️','🌧️'],81:['زخات مطر','🌧️','🌧️'],82:['زخات عنيفة','⛈️','⛈️'],85:['زخات ثلج','🌨️','🌨️'],86:['زخات ثلج غزيرة','🌨️','🌨️'],95:['عاصفة رعدية','⛈️','⛈️'],96:['رعد مع برد','⛈️','⛈️'],99:['رعد مع برد غزير','⛈️','⛈️']};
+const DAYS_AR=['الحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+
+async function geocode(city){
+  const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=ar&format=json`);
+  const j=await r.json();
+  if(!j.results||!j.results.length)throw 'city';
+  return j.results[0];
+}
+async function load(city){
+  $('loading').style.display='block';$('err').style.display='none';$('content').style.display='none';
+  try{
+    const g=await geocode(city);
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&timezone=auto&forecast_days=7`);
+    const j=await r.json();
+    const c=j.current,d=j.daily;
+    const w=WMO[c.weather_code]||['غير معروف','🌡️','🌡️'];
+    document.body.classList.toggle('night',!c.is_day);
+    $('city').textContent=g.name+(g.country?'، '+g.country:'');
+    $('cond').textContent=w[0];
+    $('icon').textContent=c.is_day?w[1]:w[2];
+    $('temp').textContent=Math.round(c.temperature_2m);
+    $('feels').textContent='الإحساس الحقيقي: '+Math.round(c.apparent_temperature)+'°';
+    $('wind').textContent=Math.round(c.wind_speed_10m);
+    $('hum').textContent=c.relative_humidity_2m;
+    $('rain').textContent=d.precipitation_probability_max[0]??0;
+    $('uv').textContent=d.uv_index_max[0]?.toFixed(0)??'—';
+    $('rise').textContent=new Date(d.sunrise[0]).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+    $('set').textContent=new Date(d.sunset[0]).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+    $('days').innerHTML=d.time.map((t,i)=>{
+      const dd=new Date(t+'T12:00:00');
+      const wd=WMO[d.weather_code[i]]||['','🌡️'];
+      return `<div class="day"><div class="d">${i===0?'النهاردة':DAYS_AR[dd.getDay()]}</div><div class="i">${wd[1]}</div><div class="mm">${Math.round(d.temperature_2m_max[i])}° <span>${Math.round(d.temperature_2m_min[i])}°</span></div></div>`;
+    }).join('');
+    $('loading').style.display='none';$('content').style.display='block';
+    localStorage.setItem('taqs-city',city);
+  }catch(e){
+    $('loading').style.display='none';
+    $('err').style.display='block';
+    $('err').textContent=e==='city'?'ملقيناش المدينة دي — جرّب اسم تاني 🔍':'مشكلة في النت — جرّب تاني 🔄';
+  }
+}
+$('go').addEventListener('click',()=>{const v=$('q').value.trim();if(v)load(v)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+load(localStorage.getItem('taqs-city')||'القاهرة');
+</script>
+</body>
+</html>
