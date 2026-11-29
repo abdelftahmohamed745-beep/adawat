@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>بَلد ببلد — ساعة العالم</title>
+<meta name="description" content="الساعة كام في أي مدينة في العالم: لحظة بلحظة، ليل ونهار، وفارق التوقيت عنك.">
+<meta name="theme-color" content="#0d1b2a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230d1b2a'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%237dd3fc' stroke-width='5'/%3E%3Cellipse cx='50' cy='50' rx='14' ry='30' fill='none' stroke='%237dd3fc' stroke-width='4'/%3E%3Cpath d='M20 50h60M26 34h48M26 66h48' stroke='%237dd3fc' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0d1b2a;--card:#132637;--line:#1e3a52;--txt:#eef7ff;--mut:#7fa8c9;--acc:#7dd3fc;--sun:#fbbf24;--moon:#a5b4fc}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 48px}
+  .wrap{width:100%;max-width:440px}
+  header{text-align:center;margin:6px 0 18px;animation:down .6s both}
+  h1{font-size:25px;font-weight:800}
+  h1 span{color:var(--acc)}
+  .sub{color:var(--mut);font-size:13.5px;margin-top:4px}
+  .local{
+    text-align:center;background:linear-gradient(145deg,#173351,#132637);border:1px solid var(--line);
+    border-radius:22px;padding:20px;margin-bottom:16px;animation:up .6s .1s both;
+  }
+  .local .lbl{color:var(--mut);font-size:13px}
+  .local .time{font-family:'IBM Plex Mono',monospace;font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0 2px;direction:ltr}
+  .local .date{color:var(--mut);font-size:13px}
+  .add-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none;animation:up .6s .2s both}
+  .add-row::-webkit-scrollbar{display:none}
+  .city-chip{
+    font-family:inherit;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap;
+    background:var(--card);border:1.5px dashed var(--line);border-radius:99px;padding:8px 15px;transition:all .2s;
+  }
+  .city-chip:hover{color:var(--txt);border-color:var(--acc);border-style:solid}
+  .city-chip.added{display:none}
+  .cities{display:flex;flex-direction:column;gap:10px;animation:up .6s .3s both}
+  .city{
+    display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:14px 16px;
+  }
+  .city .dn{font-size:23px;width:40px;text-align:center}
+  .city .inf{flex:1;min-width:0}
+  .city .inf .n{font-size:15.5px;font-weight:800}
+  .city .inf .d{font-size:12px;color:var(--mut)}
+  .city .t{text-align:left}
+  .city .t .clock{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr}
+  .city .t .diff{font-size:11px;color:var(--mut)}
+  .city .x{background:none;border:none;color:var(--mut);cursor:pointer;font-size:14px;padding:4px;opacity:.4;align-self:flex-start}
+  .city .x:hover{opacity:1;color:#f87171}
+  .hint{color:var(--mut);font-size:12px;text-align:center;margin-top:16px}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:24px;opacity:.7}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>بَلد ببلد 🌍 <span>ساعة العالم</span></h1>
+    <p class="sub">صاحبك في دبي صاحي ولا نايم؟ بصّة واحدة تعرف</p>
+  </header>
+
+  <div class="local">
+    <div class="lbl">عندك دلوقتي</div>
+    <div class="time" id="localTime">--:--:--</div>
+    <div class="date" id="localDate"></div>
+  </div>
+
+  <div class="add-row" id="addRow"></div>
+  <div class="cities" id="cities"></div>
+
+  <div class="hint">اضغط على أي مدينة عشان تضيفها — بتتحفظ عندك</div>
+  <footer>بتتحدث كل ثانية ⏱️</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ALL=[
+  {n:'القاهرة',tz:'Africa/Cairo',f:'🇪🇬'},
+  {n:'الرياض',tz:'Asia/Riyadh',f:'🇸🇦'},
+  {n:'دبي',tz:'Asia/Dubai',f:'🇦🇪'},
+  {n:'إسطنبول',tz:'Europe/Istanbul',f:'🇹🇷'},
+  {n:'لندن',tz:'Europe/London',f:'🇬🇧'},
+  {n:'باريس',tz:'Europe/Paris',f:'🇫🇷'},
+  {n:'نيويورك',tz:'America/New_York',f:'🇺🇸'},
+  {n:'لوس أنجلوس',tz:'America/Los_Angeles',f:'🌴'},
+  {n:'طوكيو',tz:'Asia/Tokyo',f:'🇯🇵'},
+  {n:'كوالالمبور',tz:'Asia/Kuala_Lumpur',f:'🇲🇾'},
+  {n:'سيدني',tz:'Australia/Sydney',f:'🇦🇺'},
+  {n:'الدار البيضاء',tz:'Africa/Casablanca',f:'🇲🇦'},
+];
+let picked=['Asia/Riyadh','Asia/Dubai','Europe/London'];
+try{const s=JSON.parse(localStorage.getItem('balad-cities'));if(s)picked=s}catch(e){}
+const myTz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+function timeIn(tz,withSec){
+  return new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:withSec?'2-digit':undefined,hour12:false}).format(new Date());
+}
+function hourIn(tz){return +new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hour12:false}).format(new Date())}
+function offsetDiff(tz){
+  const a=new Date(new Date().toLocaleString('en-US',{timeZone:myTz}));
+  const b=new Date(new Date().toLocaleString('en-US',{timeZone:tz}));
+  return Math.round((b-a)/36e5);
+}
+function renderChips(){
+  $('addRow').innerHTML=ALL.map(c=>`<button class="city-chip ${picked.includes(c.tz)?'added':''}" data-tz="${c.tz}">＋ ${c.f} ${c.n}</button>`).join('');
+}
+function renderCities(){
+  $('cities').innerHTML=picked.map(tz=>{
+    const c=ALL.find(x=>x.tz===tz);if(!c)return '';
+    const h=hourIn(tz);const day=h>=6&&h<18;
+    const diff=offsetDiff(tz);
+    const diffTxt=diff===0?'نفس توقيتك':diff>0?'قدامك '+diff+' ساعة':'وراك '+Math.abs(diff)+' ساعة';
+    return `<div class="city" data-tz="${tz}">
+      <div class="dn">${day?'☀️':'🌙'}</div>
+      <div class="inf"><div class="n">${c.f} ${c.n}</div><div class="d">${diffTxt}</div></div>
+      <div class="t"><div class="clock" data-clock="${tz}">--:--</div><div class="diff">${day?'نهار':'ليل'}</div></div>
+      <button class="x">✕</button>
+    </div>`;
+  }).join('');
+}
+function tick(){
+  $('localTime').textContent=timeIn(myTz,true);
+  $('localDate').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+  document.querySelectorAll('[data-clock]').forEach(el=>{
+    el.textContent=timeIn(el.dataset.clock,false);
+  });
+}
+$('addRow').addEventListener('click',e=>{
+  const b=e.target.closest('.city-chip');if(!b)return;
+  picked.push(b.dataset.tz);
+  localStorage.setItem('balad-cities',JSON.stringify(picked));
+  renderChips();renderCities();tick();
+});
+$('cities').addEventListener('click',e=>{
+  const x=e.target.closest('.x');if(!x)return;
+  const tz=x.closest('.city').dataset.tz;
+  picked=picked.filter(t=>t!==tz);
+  localStorage.setItem('balad-cities',JSON.stringify(picked));
+  renderChips();renderCities();tick();
+});
+renderChips();renderCities();tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
