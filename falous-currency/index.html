@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>فَلوس — محوّل العملات</title>
+<meta name="description" content="أسعار صرف لحظية لأكتر من 150 عملة: جنيه، دولار، ريال، يورو — تحويل فوري وتحديث يومي.">
+<meta name="theme-color" content="#062a1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23062a1e'/%3E%3Ccircle cx='50' cy='50' r='28' fill='none' stroke='%23f5c518' stroke-width='7'/%3E%3Cpath d='M50 36v28M42 43h13a6 6 0 010 12H44' stroke='%23f5c518' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#062a1e;--card:#0b3a2b;--line:#155741;--txt:#edfaf3;--mut:#7fb39e;--gold:#f5c518;--acc:#2ee6a8}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Tajawal',system-ui,sans-serif;color:var(--txt);min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;padding:20px 16px 48px;
+    background:radial-gradient(800px 500px at 50% -10%,#0c4432 0%,var(--bg) 65%);
+  }
+  .wrap{width:100%;max-width:440px}
+  header{text-align:center;margin:6px 0 20px;animation:down .6s both}
+  h1{font-size:26px;font-weight:800}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--mut);font-size:13.5px;margin-top:4px}
+  .updated{font-size:11.5px;color:var(--mut);margin-top:6px;display:inline-flex;align-items:center;gap:6px;background:#0b3a2b99;padding:5px 12px;border-radius:99px;border:1px solid var(--line)}
+  .dotlive{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.3}}
+  .card{background:#0b3a2bcc;border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(10px);animation:up .5s .1s both}
+  .field{margin-bottom:6px}
+  label.lbl{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:7px}
+  .inrow{display:flex;gap:10px}
+  input{
+    flex:1;min-width:0;background:#062a1e;border:1.5px solid var(--line);border-radius:14px;color:var(--txt);
+    font-family:inherit;font-size:21px;font-weight:800;padding:13px 15px;outline:none;font-variant-numeric:tabular-nums;transition:border-color .2s;
+  }
+  input:focus{border-color:var(--gold)}
+  select{
+    width:118px;background:#062a1e;border:1.5px solid var(--line);border-radius:14px;color:var(--txt);
+    font-family:inherit;font-size:14px;font-weight:700;padding:13px 8px;outline:none;cursor:pointer;
+  }
+  select:focus{border-color:var(--gold)}
+  .swap{
+    width:44px;height:44px;margin:10px auto;display:grid;place-items:center;border-radius:50%;
+    background:#062a1e;border:1.5px solid var(--line);color:var(--gold);cursor:pointer;transition:transform .3s;font-size:18px;
+  }
+  .swap:hover{transform:rotate(180deg)}
+  .result{
+    background:linear-gradient(135deg,#0d4a35,#0a3c2b);border:1.5px solid #1a6b4e;
+    border-radius:14px;padding:14px 16px;flex:1;min-width:0;
+  }
+  .result b{font-size:25px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;word-break:break-all;display:block;line-height:1.2}
+  .result span{font-size:12.5px;color:var(--mut);font-weight:700}
+  .rate-line{margin-top:14px;text-align:center;font-size:13px;color:var(--mut)}
+  .rate-line b{color:var(--acc)}
+  .popular{margin-top:18px}
+  .popular .t{font-size:12.5px;color:var(--mut);font-weight:700;margin-bottom:9px}
+  .pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pair{
+    background:#062a1e;border:1px solid var(--line);border-radius:13px;padding:11px 13px;cursor:pointer;transition:all .2s;
+  }
+  .pair:hover{border-color:var(--gold)}
+  .pair .p{font-size:12px;color:var(--mut);font-weight:700}
+  .pair .v{font-size:16px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums;margin-top:2px}
+  .err{background:#4d1626;border:1px solid #8f2d47;color:#fda4af;font-size:13px;border-radius:12px;padding:12px 14px;margin-top:14px;display:none}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:24px;opacity:.8}
+  .spin{display:inline-block;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>فَلوس 💰 <span>محوّل العملات</span></h1>
+    <p class="sub">أسعار صرف حية لأكتر من 150 عملة</p>
+    <div class="updated"><span class="dotlive"></span><span id="upd">بيجيب الأسعار…</span></div>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label class="lbl">المبلغ</label>
+      <div class="inrow">
+        <input type="number" id="val" value="1" inputmode="decimal" min="0">
+        <select id="fromC"></select>
+      </div>
+    </div>
+    <div class="swap" id="swap">⇅</div>
+    <div class="field">
+      <label class="lbl">الناتج</label>
+      <div class="inrow">
+        <div class="result"><b id="out">—</b><span id="outC"></span></div>
+        <select id="toC"></select>
+      </div>
+    </div>
+    <div class="rate-line" id="rateLine"></div>
+    <div class="err" id="err"></div>
+
+    <div class="popular">
+      <div class="t">أزواج شائعة</div>
+      <div class="pairs" id="pairs"></div>
+    </div>
+  </div>
+
+  <footer>الأسعار للاسترشاد — بتتحدث يوميًا من مصدر مفتوح 🌍</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const NAMES={USD:'دولار أمريكي',EGP:'جنيه مصري',EUR:'يورو',SAR:'ريال سعودي',AED:'درهم إماراتي',GBP:'جنيه إسترليني',KWD:'دينار كويتي',QAR:'ريال قطري',JPY:'ين ياباني',TRY:'ليرة تركية',CNY:'يوان صيني',JOD:'دينار أردني',BHD:'دينار بحريني',OMR:'ريال عماني',MAD:'درهم مغربي',DZD:'دينار جزائري',CHF:'فرنك سويسري',CAD:'دولار كندي',AUD:'دولار أسترالي',RUB:'روبل روسي'};
+const FLAGS={USD:'🇺🇸',EGP:'🇪🇬',EUR:'🇪🇺',SAR:'🇸🇦',AED:'🇦🇪',GBP:'🇬🇧',KWD:'🇰🇼',QAR:'🇶🇦',JPY:'🇯🇵',TRY:'🇹🇷',CNY:'🇨🇳',JOD:'🇯🇴',BHD:'🇧🇭',OMR:'🇴🇲',MAD:'🇲🇦',DZD:'🇩🇿',CHF:'🇨🇭',CAD:'🇨🇦',AUD:'🇦🇺',RUB:'🇷🇺'};
+let rates=null,base='USD';
+const PAIRS=[['USD','EGP'],['EUR','EGP'],['SAR','EGP'],['USD','EUR']];
+
+function fmt(n){return (+n.toPrecision(8)).toLocaleString('en-US',{maximumFractionDigits:4})}
+function convert(){
+  if(!rates)return;
+  const v=parseFloat($('val').value);
+  if(isNaN(v)){$('out').textContent='—';return}
+  const from=$('fromC').value,to=$('toC').value;
+  const inUsd=v/rates[from];
+  const r=inUsd*rates[to];
+  $('out').textContent=fmt(r);
+  $('outC').textContent=(FLAGS[to]||'')+' '+(NAMES[to]||to);
+  $('rateLine').innerHTML=`1 ${from} = <b>${fmt(rates[to]/rates[from])} ${to}</b>`;
+  renderPairs();
+}
+function renderPairs(){
+  $('pairs').innerHTML=PAIRS.map(([f,t])=>{
+    const v=rates[t]/rates[f];
+    return `<div class="pair" data-f="${f}" data-t="${t}"><div class="p">${FLAGS[f]||''} ${f} ← ${FLAGS[t]||''} ${t}</div><div class="v">${fmt(v)}</div></div>`;
+  }).join('');
+}
+async function load(){
+  try{
+    const cached=JSON.parse(localStorage.getItem('falous-rates')||'null');
+    if(cached&&Date.now()-cached.ts<6*3600e3){rates=cached.r;done(cached.ts);return}
+    const res=await fetch('https://open.er-api.com/v6/latest/USD');
+    const j=await res.json();
+    if(j.result!=='success')throw 0;
+    rates=j.rates;
+    localStorage.setItem('falous-rates',JSON.stringify({ts:Date.now(),r:rates}));
+    done(Date.now());
+  }catch(e){
+    $('upd').textContent='تعذر جلب الأسعار';
+    $('err').style.display='block';
+    $('err').textContent='مفيش نت أو الخدمة واقعة دلوقتي — جرّب تاني بعد شوية 🔄';
+  }
+}
+function done(ts){
+  const codes=Object.keys(rates);
+  const opts=codes.sort().map(c=>`<option value="${c}">${FLAGS[c]||''} ${c}</option>`).join('');
+  $('fromC').innerHTML=opts;$('toC').innerHTML=opts;
+  $('fromC').value='USD';$('toC').value='EGP';
+  $('upd').textContent='آخر تحديث: '+new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+  convert();
+}
+[$('val'),$('fromC'),$('toC')].forEach(el=>el.addEventListener('input',convert));
+$('swap').addEventListener('click',()=>{const f=$('fromC').value;$('fromC').value=$('toC').value;$('toC').value=f;convert()});
+$('pairs').addEventListener('click',e=>{
+  const p=e.target.closest('.pair');if(!p)return;
+  $('fromC').value=p.dataset.f;$('toC').value=p.dataset.t;convert();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+load();
+</script>
+</body>
+</html>
