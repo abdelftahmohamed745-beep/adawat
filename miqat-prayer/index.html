@@ -137,7 +137,7 @@ async function load(){
     const j=await res.json();
     if(j.code!==200)throw 0;
     timings=j.data.timings;
-    $('hijri').textContent=j.data.date.hijri.day+' '+j.data.date.hijri.month.ar+' '+j.data.date.hijri.year+'هـ'+' — '+j.data.date.gregorian.weekday.ar+' '+j.data.date.readable;
+    $('hijri').textContent=j.data.date.hijri.day+' '+j.data.date.hijri.month.ar+' '+j.data.date.hijri.year+'هـ'+' — '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
     $('loading').style.display='none';
     render();
   }catch(e){
