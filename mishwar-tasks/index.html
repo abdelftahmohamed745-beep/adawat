@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مِشوار — مهام يومك ببساطة</title>
+<meta name="description" content="قائمة مهام أنيقة وسريعة: إضافة، ترتيب أولويات، تقدم يومي — كل حاجة بتتحفظ على جهازك.">
+<meta name="theme-color" content="#101418">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23101418'/%3E%3Cpath d='M28 52l14 14 30-32' stroke='%23ffd166' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#101418; --card:#171d24; --line:#242d38; --txt:#eef3f8; --mut:#8b98a8;
+    --acc:#ffd166; --ok:#06d6a0; --danger:#ef476f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--txt);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 60px;
+  }
+  .wrap{width:100%;max-width:460px}
+  header{margin:6px 0 20px;animation:down .7s cubic-bezier(.2,.8,.2,1) both;display:flex;justify-content:space-between;align-items:flex-end}
+  h1{font-size:26px;font-weight:800}
+  h1 span{color:var(--acc)}
+  .date{color:var(--mut);font-size:13px;margin-top:3px}
+  .progress-ring{position:relative;width:66px;height:66px}
+  .progress-ring svg{transform:rotate(-90deg)}
+  .progress-ring .num{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .add-row{display:flex;gap:10px;margin-bottom:14px;animation:up .6s .1s both}
+  input[type=text]{
+    flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--txt);
+    font-family:inherit;font-size:16px;padding:15px 18px;outline:none;transition:border-color .2s,box-shadow .2s;
+  }
+  input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px #ffd16622}
+  .add-btn{
+    width:56px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--acc),#fca311);
+    color:#101418;font-size:26px;font-weight:800;cursor:pointer;transition:transform .15s;
+    box-shadow:0 10px 24px -8px #ffd16680;
+  }
+  .add-btn:active{transform:scale(.92)}
+  .prio-row{display:flex;gap:8px;margin-bottom:18px;animation:up .6s .15s both}
+  .prio{
+    font-family:inherit;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:99px;cursor:pointer;
+    background:var(--card);border:1px solid var(--line);color:var(--mut);transition:all .2s;
+  }
+  .prio.sel[data-p="high"]{color:var(--danger);border-color:var(--danger);background:#ef476f14}
+  .prio.sel[data-p="mid"]{color:var(--acc);border-color:var(--acc);background:#ffd16614}
+  .prio.sel[data-p="low"]{color:var(--ok);border-color:var(--ok);background:#06d6a014}
+  .filters{display:flex;gap:8px;margin-bottom:14px;animation:up .6s .2s both}
+  .filter{
+    font-family:inherit;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer;
+    background:transparent;border:none;padding:8px 12px;border-radius:10px;transition:all .2s;
+  }
+  .filter.active{color:var(--txt);background:var(--card)}
+  #list{display:flex;flex-direction:column;gap:10px}
+  .task{
+    display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:14px 16px;animation:slideIn .35s cubic-bezier(.2,.8,.2,1) both;
+    transition:opacity .3s,transform .3s,border-color .2s;
+  }
+  .task:hover{border-color:#ffd16644}
+  .task.removing{opacity:0;transform:translateX(-30px)}
+  .check{
+    width:26px;height:26px;min-width:26px;border-radius:9px;border:2px solid var(--mut);cursor:pointer;
+    display:grid;place-items:center;transition:all .25s;background:transparent;
+  }
+  .check svg{opacity:0;transform:scale(.4);transition:all .25s}
+  .task.done .check{background:var(--ok);border-color:var(--ok)}
+  .task.done .check svg{opacity:1;transform:scale(1)}
+  .task .txt{flex:1;font-size:15.5px;transition:all .3s;word-break:break-word}
+  .task.done .txt{color:var(--mut);text-decoration:line-through}
+  .tag{width:8px;height:8px;min-width:8px;border-radius:50%}
+  .tag.high{background:var(--danger)}.tag.mid{background:var(--acc)}.tag.low{background:var(--ok)}
+  .del{background:none;border:none;color:var(--mut);cursor:pointer;font-size:17px;padding:4px;opacity:.5;transition:all .2s}
+  .del:hover{opacity:1;color:var(--danger)}
+  .empty{
+    text-align:center;color:var(--mut);padding:40px 10px;font-size:14.5px;animation:up .5s both;
+  }
+  .empty .e{font-size:40px;display:block;margin-bottom:10px}
+  .clear-done{
+    width:100%;margin-top:16px;background:none;border:1px dashed var(--line);color:var(--mut);
+    font-family:inherit;font-size:13px;font-weight:700;padding:12px;border-radius:14px;cursor:pointer;transition:all .2s;
+  }
+  .clear-done:hover{color:var(--danger);border-color:var(--danger)}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:28px;opacity:.7}
+  @keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>مِشوار <span>اليوم</span></h1>
+      <div class="date" id="dateLine"></div>
+    </div>
+    <div class="progress-ring">
+      <svg width="66" height="66" viewBox="0 0 66 66">
+        <circle cx="33" cy="33" r="28" fill="none" stroke="#242d38" stroke-width="6"/>
+        <circle id="ring" cx="33" cy="33" r="28" fill="none" stroke="#06d6a0" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div class="num" id="pct">0%</div>
+    </div>
+  </header>
+
+  <div class="add-row">
+    <input type="text" id="inp" placeholder="إيه المهمة الجاية؟" maxlength="120" enterkeyhint="done">
+    <button class="add-btn" id="addBtn">＋</button>
+  </div>
+
+  <div class="prio-row">
+    <button class="prio sel" data-p="mid">🟡 متوسطة</button>
+    <button class="prio" data-p="high">🔴 مهمة</button>
+    <button class="prio" data-p="low">🟢 على مهل</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter active" data-f="all">الكل</button>
+    <button class="filter" data-f="open">لسه</button>
+    <button class="filter" data-f="done">خلصت</button>
+  </div>
+
+  <div id="list"></div>
+  <button class="clear-done" id="clearDone" style="display:none">مسح المهام المكتملة 🧹</button>
+
+  <footer>مهامك محفوظة على جهازك حتى لو قفلت الصفحة 📌</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const C=2*Math.PI*28;
+$('ring').style.strokeDasharray=C;$('ring').style.strokeDashoffset=C;
+$('dateLine').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+
+let tasks=[];try{tasks=JSON.parse(localStorage.getItem('mishwar-tasks'))||[]}catch(e){}
+let prio='mid',filter='all';
+
+function save(){localStorage.setItem('mishwar-tasks',JSON.stringify(tasks))}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+function render(){
+  const list=$('list');
+  const shown=tasks.filter(t=>filter==='all'||(filter==='open')!==!!t.done);
+  const order={high:0,mid:1,low:2};
+  shown.sort((a,b)=>(a.done-b.done)||(order[a.p]-order[b.p])||(b.id-a.id));
+  list.innerHTML=shown.length?shown.map(t=>`
+    <div class="task ${t.done?'done':''}" data-id="${t.id}">
+      <span class="tag ${t.p}"></span>
+      <button class="check" aria-label="إنجاز"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#101418" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
+      <span class="txt">${esc(t.text)}</span>
+      <button class="del" aria-label="حذف">✕</button>
+    </div>`).join(''):
+    `<div class="empty"><span class="e">${filter==='done'?'🎯':'🌤️'}</span>${filter==='done'?'لسه مخلّصتش حاجة — يلا بينا':'مفيش مهام… يومك فاضي، استغله'}</div>`;
+
+  const done=tasks.filter(t=>t.done).length;
+  const p=tasks.length?Math.round(done/tasks.length*100):0;
+  $('pct').textContent=p+'%';
+  $('ring').style.strokeDashoffset=C*(1-p/100);
+  $('ring').style.stroke=p===100?'#06d6a0':'#ffd166';
+  $('clearDone').style.display=done?'block':'none';
+}
+
+function add(){
+  const v=$('inp').value.trim();
+  if(!v)return $('inp').focus();
+  tasks.push({id:Date.now(),text:v,p:prio,done:false});
+  $('inp').value='';save();render();
+  if(navigator.vibrate)navigator.vibrate(15);
+}
+$('addBtn').addEventListener('click',add);
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+document.querySelectorAll('.prio').forEach(b=>b.addEventListener('click',()=>{
+  prio=b.dataset.p;document.querySelectorAll('.prio').forEach(x=>x.classList.toggle('sel',x===b));
+}));
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{
+  filter=b.dataset.f;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render();
+}));
+$('list').addEventListener('click',e=>{
+  const el=e.target.closest('.task');if(!el)return;
+  const id=+el.dataset.id;
+  if(e.target.closest('.del')){
+    el.classList.add('removing');
+    setTimeout(()=>{tasks=tasks.filter(t=>t.id!==id);save();render()},280);
+  }else if(e.target.closest('.check')){
+    const t=tasks.find(t=>t.id===id);
+    t.done=!t.done;save();render();
+    if(t.done&&navigator.vibrate)navigator.vibrate([20,40,20]);
+  }
+});
+$('clearDone').addEventListener('click',()=>{tasks=tasks.filter(t=>!t.done);save();render()});
+render();
+</script>
+</body>
+</html>
