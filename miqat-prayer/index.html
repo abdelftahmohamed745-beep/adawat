@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مِيقات — مواقيت الصلاة</title>
+<meta name="description" content="مواقيت الصلاة لمدينتك: الصلاة الجاية بعدّاد حي، القبلة، والتاريخ الهجري.">
+<meta name="theme-color" content="#082f2a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23082f2a'/%3E%3Cpath d='M50 20c-14 10-22 20-22 34a22 22 0 0044 0c0-14-8-24-22-34z' fill='none' stroke='%23d4af37' stroke-width='6'/%3E%3Ccircle cx='50' cy='24' r='5' fill='%23d4af37'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#082f2a;--card:#0c3d36;--line:#17564c;--txt:#eefaf5;--mut:#8ab8ac;--gold:#d4af37;--acc:#34d399}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Tajawal',system-ui,sans-serif;color:var(--txt);min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;padding:20px 16px 48px;
+    background:radial-gradient(800px 500px at 50% -10%,#0d4a41 0%,var(--bg) 65%);
+  }
+  .wrap{width:100%;max-width:430px}
+  header{text-align:center;margin:6px 0 18px;animation:down .7s both}
+  .bism{font-family:'Amiri',serif;font-size:21px;color:var(--gold);margin-bottom:10px}
+  h1{font-size:24px;font-weight:800}
+  .hijri{color:var(--mut);font-size:13.5px;margin-top:6px}
+  .city-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+  .city{
+    font-family:inherit;font-size:14px;font-weight:700;color:var(--txt);cursor:pointer;
+    background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 18px;
+    display:flex;align-items:center;gap:7px;
+  }
+  .next{
+    background:linear-gradient(145deg,#0f5247,#0c3d36);border:1px solid var(--line);border-radius:24px;
+    padding:24px;text-align:center;margin:16px 0;position:relative;overflow:hidden;animation:up .6s .15s both;
+  }
+  .next::before{content:'';position:absolute;inset:0;background:radial-gradient(300px 150px at 50% -20%,#d4af3715,transparent 70%)}
+  .next .lbl{color:var(--mut);font-size:13.5px}
+  .next .name{font-size:30px;font-weight:800;color:var(--gold);margin:6px 0 2px}
+  .next .at{font-size:16px;color:var(--txt);font-weight:700}
+  .next .cd{font-size:15px;color:var(--mut);margin-top:10px}
+  .next .cd b{color:var(--acc);font-variant-numeric:tabular-nums;font-size:18px}
+  .prayers{display:flex;flex-direction:column;gap:8px;animation:up .6s .25s both}
+  .pr{
+    display:flex;justify-content:space-between;align-items:center;background:var(--card);
+    border:1px solid var(--line);border-radius:15px;padding:14px 18px;transition:all .3s;
+  }
+  .pr .n{font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px}
+  .pr .t{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--mut)}
+  .pr.active{border-color:var(--gold);background:#d4af3712}
+  .pr.active .t{color:var(--gold)}
+  .pr.passed{opacity:.5}
+  .loading{text-align:center;color:var(--mut);padding:40px;font-size:14.5px}
+  .spin{display:inline-block;animation:sp 1s linear infinite;font-size:22px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .err{background:#4d1626;border:1px solid #8f2d47;color:#fda4af;font-size:13.5px;border-radius:14px;padding:14px;text-align:center;display:none}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:24px;opacity:.8}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="bism">﷽</div>
+    <h1>مِيقات 🕌</h1>
+    <div class="hijri" id="hijri"></div>
+    <div class="city-row">
+      <button class="city" id="cityBtn">📍 <span id="cityName">القاهرة</span> ✎</button>
+    </div>
+  </header>
+
+  <div class="next" id="nextCard" style="display:none">
+    <div class="lbl">الصلاة الجاية</div>
+    <div class="name" id="nextName"></div>
+    <div class="at" id="nextAt"></div>
+    <div class="cd">فاضل <b id="cd"></b></div>
+  </div>
+
+  <div class="loading" id="loading"><span class="spin">☪️</span><br>بنجيب المواقيت…</div>
+  <div class="err" id="err"></div>
+  <div class="prayers" id="list"></div>
+
+  <footer>المواقيت من خدمة الأذان — حسب التوقيت المحلي لمدينتك 🌍</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ORDER=[['Fajr','الفجر','🌌'],['Sunrise','الشروق','🌅'],['Dhuhr','الظهر','☀️'],['Asr','العصر','🌤️'],['Maghrib','المغرب','🌇'],['Isha','العشاء','🌙']];
+let timings=null,nextTimer=null;
+let city=localStorage.getItem('miqat-city')||'القاهرة';
+let country=localStorage.getItem('miqat-country')||'مصر';
+$('cityName').textContent=city;
+
+function toDate(t){
+  const[h,m]=t.split(':').map(Number);
+  const d=new Date();d.setHours(h,m,0,0);return d;
+}
+function fmt12(t){
+  const[h,m]=t.split(':').map(Number);
+  const d=new Date();d.setHours(h,m);
+  return d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+}
+function findNext(){
+  const now=new Date();
+  for(const[k,n]of ORDER){
+    if(k==='Sunrise')continue;
+    if(toDate(timings[k])>now)return{k,n,t:toDate(timings[k])};
+  }
+  const t=toDate(timings.Fajr);t.setDate(t.getDate()+1);
+  return{k:'Fajr',n:'الفجر',t};
+}
+function render(){
+  const now=new Date();
+  $('list').innerHTML=ORDER.map(([k,n,e])=>{
+    const t=toDate(timings[k]);
+    const passed=t<now;
+    return `<div class="pr ${passed?'passed':''}" data-k="${k}"><span class="n">${e} ${n}</span><span class="t">${fmt12(timings[k])}</span></div>`;
+  }).join('');
+  const nx=findNext();
+  $('nextCard').style.display='block';
+  $('nextName').textContent=nx.n;
+  $('nextAt').textContent='الساعة '+fmt12(timings[nx.k]);
+  const row=document.querySelector(`.pr[data-k="${nx.k}"]`);
+  if(row)row.classList.add('active');
+  clearInterval(nextTimer);
+  nextTimer=setInterval(()=>{
+    const diff=nx.t-new Date();
+    if(diff<=0){render();return}
+    const h=Math.floor(diff/3600e3),m=Math.floor(diff/60e3)%60,s=Math.floor(diff/1e3)%60;
+    $('cd').textContent=(h?h+' ساعة و':'')+m+' دقيقة و'+s+' ثانية';
+  },1000);
+}
+async function load(){
+  $('loading').style.display='block';$('err').style.display='none';$('list').innerHTML='';$('nextCard').style.display='none';
+  try{
+    const res=await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=5`);
+    const j=await res.json();
+    if(j.code!==200)throw 0;
+    timings=j.data.timings;
+    $('hijri').textContent=j.data.date.hijri.day+' '+j.data.date.hijri.month.ar+' '+j.data.date.hijri.year+'هـ'+' — '+j.data.date.gregorian.weekday.ar+' '+j.data.date.readable;
+    $('loading').style.display='none';
+    render();
+  }catch(e){
+    $('loading').style.display='none';
+    $('err').style.display='block';
+    $('err').textContent='مقدرناش نجيب المواقيت — اتأكد من النت أو اسم المدينة وجرب تاني 🔄';
+  }
+}
+$('cityBtn').addEventListener('click',()=>{
+  const c=prompt('اكتب اسم مدينتك (بالعربي أو الإنجليزي):',city);
+  if(!c||!c.trim())return;
+  city=c.trim();country='';
+  localStorage.setItem('miqat-city',city);localStorage.setItem('miqat-country',country);
+  $('cityName').textContent=city;load();
+});
+load();
+</script>
+</body>
+</html>
